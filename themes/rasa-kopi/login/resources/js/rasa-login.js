@@ -85,9 +85,72 @@
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initRasaLoginUI);
-  } else {
+  function initRasaRegisterUI() {
+    var registerForm = document.getElementById("kc-register-form");
+    if (!registerForm || registerForm.dataset.rasaInitialized) {
+      return;
+    }
+    registerForm.dataset.rasaInitialized = "1";
+
+    var phoneInput = document.getElementById("phone");
+    var emailInput = document.getElementById("email");
+    if (emailInput && !emailInput.getAttribute("placeholder")) {
+      emailInput.setAttribute("placeholder", "name@email.com");
+    }
+
+    if (phoneInput && !document.getElementById("rasa-reg-phone-prefix-wrap")) {
+      phoneInput.setAttribute("placeholder", "8123456789 or +491701234567");
+      var controlSpan = phoneInput.closest(".pf-v5-c-form-control") || phoneInput.parentElement;
+      if (controlSpan) {
+        controlSpan.classList.add("rasa-identifier-control");
+        var prefixWrap = document.createElement("div");
+        prefixWrap.id = "rasa-reg-phone-prefix-wrap";
+        prefixWrap.className = "rasa-phone-prefix-wrap";
+        prefixWrap.innerHTML =
+          '<select id="rasa-reg-country-code" aria-label="Phone country code" class="rasa-country-select">' +
+          '  <option value="+49">+49 DE</option>' +
+          '  <option value="+62">+62 ID</option>' +
+          '  <option value="+43">+43 AT</option>' +
+          '  <option value="+41">+41 CH</option>' +
+          '  <option value="+31">+31 NL</option>' +
+          '  <option value="">Other (+)</option>' +
+          "</select>";
+        controlSpan.insertBefore(prefixWrap, phoneInput);
+
+        var regCountry = document.getElementById("rasa-reg-country-code");
+        registerForm.addEventListener("submit", function () {
+          var raw = (phoneInput.value || "").trim();
+          if (!raw) return;
+          var digits = raw.replace(/[^\d+]/g, "");
+          if (digits.indexOf("+") !== 0 && regCountry.value) {
+            digits = digits.replace(/^0+/, "");
+            phoneInput.value = regCountry.value + digits;
+          } else {
+            phoneInput.value = digits;
+          }
+        });
+      }
+    }
+
+    var mainCard = document.querySelector(".pf-v5-c-login__main");
+    if (mainCard && !document.getElementById("rasa-legal-footer")) {
+      var legalDiv = document.createElement("div");
+      legalDiv.id = "rasa-legal-footer";
+      legalDiv.className = "rasa-legal-footer";
+      legalDiv.innerHTML =
+        'By continuing, you agree with our <a href="https://rasakopi.coffee/agb/" target="_blank" rel="noopener">Terms of Services</a> and <a href="https://rasakopi.coffee/datenschutz/" target="_blank" rel="noopener">Privacy Policy</a>.';
+      mainCard.appendChild(legalDiv);
+    }
+  }
+
+  function initAll() {
     initRasaLoginUI();
+    initRasaRegisterUI();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAll);
+  } else {
+    initAll();
   }
 })();
