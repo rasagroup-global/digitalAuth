@@ -213,6 +213,11 @@ jobs:
                 # Hapus Facebook Identity Provider jika sebelumnya sempat dibuat
                 docker exec $CONTAINER_NAME /opt/keycloak/bin/kcadm.sh delete identity-provider/instances/facebook -r rasa >/dev/null 2>&1 || true
 
+                # Konfigurasi flow auto-link email pada Google First Broker Login
+                if [ -f "scripts/configure-google-autolink.sh" ]; then
+                  bash scripts/configure-google-autolink.sh "$CONTAINER_NAME" rasa || true
+                fi
+
                 # Sinkronisasi Declarative User Profile (email + phone wajib di register, atribut rasa_uuid/b2b_vat_id diizinkan)
                 if [ -f "config/user-profile.json" ]; then
                   echo "==> Syncing Keycloak User Profile (phone + email + Rasa attributes) in realm 'rasa'..."
