@@ -212,6 +212,25 @@ jobs:
 
                 # Hapus Facebook Identity Provider jika sebelumnya sempat dibuat
                 docker exec $CONTAINER_NAME /opt/keycloak/bin/kcadm.sh delete identity-provider/instances/facebook -r rasa >/dev/null 2>&1 || true
+
+                # Sinkronisasi Declarative User Profile (email + phone wajib di register, atribut rasa_uuid/b2b_vat_id diizinkan)
+                if [ -f "config/user-profile.json" ]; then
+                  echo "==> Syncing Keycloak User Profile (phone + email + Rasa attributes) in realm 'rasa'..."
+                  docker exec -i $CONTAINER_NAME /opt/keycloak/bin/kcadm.sh update users/profile -r rasa -f - < config/user-profile.json >/dev/null 2>&1 || true
+                fi
+
+                # Pastikan rasa-mobile memiliki protocol mapper phone & rasa_uuid
+                MOB_CID=$(docker exec $CONTAINER_NAME /opt/keycloak/bin/kcadm.sh get clients -r rasa -q clientId=rasa-mobile --fields id --format csv --noquotes 2>/dev/null | tr -d '[:space:]')
+                if [ -n "$MOB_CID" ]; then
+                  docker exec $CONTAINER_NAME /opt/keycloak/bin/kcadm.sh create "clients/$MOB_CID/protocol-mappers/models" -r rasa \
+                    -s name=phone -s protocol=openid-connect -s protocolMapper=oidc-usermodel-attribute-mapper \
+                    -s 'config."user.attribute"=phone' -s 'config."claim.name"=phone' -s 'config."jsonType.label"=String' \
+                    -s 'config."id.token.claim"=true' -s 'config."access.token.claim"=true' -s 'config."userinfo.token.claim"=true' >/dev/null 2>&1 || true
+                  docker exec $CONTAINER_NAME /opt/keycloak/bin/kcadm.sh create "clients/$MOB_CID/protocol-mappers/models" -r rasa \
+                    -s name=rasa_uuid -s protocol=openid-connect -s protocolMapper=oidc-usermodel-attribute-mapper \
+                    -s 'config."user.attribute"=rasa_uuid' -s 'config."claim.name"=rasa_uuid' -s 'config."jsonType.label"=String' \
+                    -s 'config."id.token.claim"=true' -s 'config."access.token.claim"=true' -s 'config."userinfo.token.claim"=true' >/dev/null 2>&1 || true
+                fi
                 break
               fi
               sleep 3
