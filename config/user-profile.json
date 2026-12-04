@@ -40,20 +40,16 @@
       "displayName": "${phone}",
       "validations": {
         "length": {
-          "min": 7,
           "max": 20
         },
         "pattern": {
-          "pattern": "^\\+?[0-9\\s\\-()]{7,20}$",
+          "pattern": "^(\\+?[0-9\\s\\-()]{7,20})?$",
           "error-message": "${errorInvalidPhone}"
         }
       },
       "annotations": {
         "inputType": "tel",
-        "inputHelperTextBefore": "Include country code, e.g. +491701234567 or +628123456789"
-      },
-      "required": {
-        "roles": ["user"]
+        "inputHelperTextBefore": "Optional — include country code, e.g. +491701234567 or +628123456789"
       },
       "permissions": {
         "view": ["admin", "user"],

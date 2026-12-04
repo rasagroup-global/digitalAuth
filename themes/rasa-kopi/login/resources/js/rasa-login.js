@@ -86,14 +86,23 @@
   }
 
   function initRasaRegisterUI() {
-    var registerForm = document.getElementById("kc-register-form");
+    var registerForm =
+      document.getElementById("kc-register-form") ||
+      document.getElementById("kc-idp-review-profile-form") ||
+      document.getElementById("kc-update-profile-form");
     if (!registerForm || registerForm.dataset.rasaInitialized) {
       return;
     }
     registerForm.dataset.rasaInitialized = "1";
 
-    var phoneInput = document.getElementById("phone");
-    var emailInput = document.getElementById("email");
+    var phoneInput =
+      document.getElementById("phone") ||
+      document.getElementById("user.attributes.phone") ||
+      registerForm.querySelector('input[name="phone"], input[name="user.attributes.phone"]');
+    var emailInput =
+      document.getElementById("email") ||
+      document.getElementById("user.attributes.email") ||
+      registerForm.querySelector('input[name="email"], input[name="user.attributes.email"]');
     if (emailInput && !emailInput.getAttribute("placeholder")) {
       emailInput.setAttribute("placeholder", "name@email.com");
     }
